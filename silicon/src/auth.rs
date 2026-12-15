@@ -254,6 +254,10 @@ fn callback(listener: TcpListener, state: &str, issuer: &str, require_iss: bool)
             }
             Err(e) => return Err(e.into()),
         };
+        // Windows inherits the listener's nonblocking mode. The browser can
+        // still be sending headers when accept succeeds. Wait for the request
+        // using a bounded blocking read on this connection only.
+        stream.set_nonblocking(false)?;
         stream.set_read_timeout(Some(Duration::from_secs(3)))?;
         let mut lines = io::BufReader::new((&stream).take(16384)).lines();
         let Some(Ok(line)) = lines.next() else {
@@ -266,11 +270,19 @@ fn callback(listener: TcpListener, state: &str, issuer: &str, require_iss: bool)
         else {
             continue;
         };
-        let host = lines
-            .map_while(Result::ok)
-            .take_while(|s| !s.is_empty())
-            .any(|s| s.eq_ignore_ascii_case(&format!("Host: {addr}")));
-        if !host {
+        let expected = format!("Host: {addr}");
+        let mut host = false;
+        let mut complete = false;
+        for header in lines.map_while(Result::ok) {
+            if header.is_empty() {
+                complete = true;
+                break;
+            }
+            if header.eq_ignore_ascii_case(&expected) {
+                host = true;
+            }
+        }
+        if !complete || !host {
             continue;
         }
         let u = Url::parse(&format!("http://{addr}{path}"))?;
@@ -462,4 +474,27 @@ pub fn authorize(url: &str, action: &str, args: &[String]) -> Result<Option<Cred
             ("code_verifier", &verifier),
         ],
     )?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{net::TcpStream, thread};
+
+    #[test]
+    fn loopback_callback_accepts_headers_split_across_packets() -> Result<()> {
+        let listener = TcpListener::bind(("127.0.0.1", 0))?;
+        let address = listener.local_addr()?;
+        let mut client = TcpStream::connect(address)?;
+        client.set_read_timeout(Some(Duration::from_secs(5)))?;
+        let login = thread::spawn(move || callback(listener, "check", "test", false));
+        write!(client, "GET /callback?state=check&code=result HTTP/1.1\r\n")?;
+        thread::sleep(Duration::from_millis(150));
+        write!(client, "Host: {address}\r\nConnection: close\r\n\r\n")?;
+        let mut reply = String::new();
+        client.read_to_string(&mut reply)?;
+        assert!(reply.starts_with("HTTP/1.1 200 OK"));
+        assert_eq!(login.join().unwrap()?, "result");
+        Ok(())
+    }
 }

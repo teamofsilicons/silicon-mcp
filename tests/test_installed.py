@@ -352,25 +352,30 @@ class Installed(unittest.TestCase):
             stderr=subprocess.PIPE,
             stdout=subprocess.PIPE,
         ) as child:
-            link = child.stdout.readline().strip()
-            if not link:
-                self.fail(child.stderr.read())
             try:
-                with urllib.request.urlopen(link, timeout=10) as resp:
-                    self.assertEqual(resp.status, 200)
-            except urllib.error.HTTPError as exc:
-                self.assertTrue(svc.invalid)
-                self.assertEqual(exc.code, 400)
-                exc.close()
-            out, err = child.communicate(timeout=10)
-            self.assertEqual(child.returncode, int(bool(svc.invalid)), err)
-            self.assertNotIn(svc.credential, out + err)
-            record(
-                "silicon-mcp auth login private-mcp --no-browser --scope read"
-                + (" " + " ".join(extra) if extra else ""),
-                subprocess.CompletedProcess([], child.returncode, out, err),
-            )
-            return out + err
+                link = child.stdout.readline().strip()
+                if not link:
+                    self.fail(child.stderr.read())
+                try:
+                    with urllib.request.urlopen(link, timeout=10) as resp:
+                        self.assertEqual(resp.status, 200)
+                except urllib.error.HTTPError as exc:
+                    self.assertTrue(svc.invalid)
+                    self.assertEqual(exc.code, 400)
+                    exc.close()
+                out, err = child.communicate(timeout=10)
+                self.assertEqual(child.returncode, int(bool(svc.invalid)), err)
+                self.assertNotIn(svc.credential, out + err)
+                record(
+                    "silicon-mcp auth login private-mcp --no-browser --scope read"
+                    + (" " + " ".join(extra) if extra else ""),
+                    subprocess.CompletedProcess([], child.returncode, out, err),
+                )
+                return out + err
+            finally:
+                # Avoid waiting for the full browser login window on a failed redirect.
+                if child.poll() is None:
+                    child.kill()
 
     def test_oauth_pkce_and_rotation(self):
         svc = self.provider()
