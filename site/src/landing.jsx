@@ -24,6 +24,7 @@ import s from "./landing.module.css";
 
 const routes = [
   ["home", "Overview"],
+  ["home/notion", "Add an MCP"],
   ["power-users", "Power users"],
 ];
 
@@ -36,10 +37,14 @@ function Brand() {
   );
 }
 
-function Header({ power }) {
+function Header({ power, section }) {
   const [menu, setMenu] = useState(null);
   const header = useRef(null);
-  const current = power ? "power-users" : "home";
+  const current = power
+    ? "power-users"
+    : ["notion", "remote", "local"].includes(section)
+      ? "home/notion"
+      : "home";
   useEffect(() => {
     if (!menu) return;
     function close() {
@@ -299,12 +304,12 @@ function goToSection(section, smooth) {
   else if (smooth) main.focus({ preventScroll: true });
 }
 
-export function Landing({ power, section }) {
+export function Landing({ power, section, preset }) {
   const previous = useRef();
   useLayoutEffect(() => {
     goToSection(section, previous.current === power);
     previous.current = power;
-  }, [power, section]);
+  }, [power, section, preset]);
 
   // A second click on a section permalink doesn't fire hashchange.
   function onClick(event) {
@@ -324,10 +329,14 @@ export function Landing({ power, section }) {
       <a className="skip" href={power ? "#power-users/builder" : "#home/how"}>
         Skip to content
       </a>
-      <Header power={power} />
+      <Header power={power} section={section} />
       <main id="landing-main" tabIndex={-1}>
         <Hero power={power} />
-        {power ? <PowerUsers /> : <Overview />}
+        {power ? (
+          <PowerUsers preset={section === "builder" ? preset : undefined} />
+        ) : (
+          <Overview section={section} />
+        )}
       </main>
       <Footer power={power} />
     </div>

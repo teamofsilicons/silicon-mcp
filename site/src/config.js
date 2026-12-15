@@ -1,18 +1,46 @@
-// Only names from this subset are interpolated into shell commands.
-// Programs and arguments remain JSON strings, never shell snippets.
+// Commands interpolate only names from this subset. Executables and arguments
+// stay in the configuration file, never in shell snippets.
 const safeName = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
 
-export function newServer(number) {
+export const docsURL = "https://developers.openai.com/mcp";
+export const notionURL = "https://mcp.notion.com/mcp";
+export const publicServices = new Map([
+  ["https://learn.microsoft.com/api/mcp", "Microsoft Learn"],
+  ["https://docs.mcp.cloudflare.com/mcp", "Cloudflare Docs"],
+  [docsURL, "OpenAI Docs"],
+]);
+const publicEndpoints = Array.from(publicServices.keys());
+export const presets = ["docs", "notion", "git"];
+
+export function newServer(id, existing = [], preset = presets[id - 1]) {
+  let number = preset ? 1 : id;
+  const taken = new Set(existing.map(({ name }) => name.toLowerCase()));
+  let name = preset || "server" + number;
+  while (taken.has(name))
+    name = preset ? preset + ++number : "server" + ++number;
+  // Keep both transport drafts populated so switching back restores edits.
+  const url =
+    preset === "notion"
+      ? notionURL
+      : preset
+        ? docsURL
+        : publicEndpoints[(id - presets.length - 1) % publicEndpoints.length];
   return {
-    name: number === 1 ? "docs" : "server" + number,
-    type: number === 1 ? "remote" : "local",
-    program: "",
-    args: "",
-    url: number === 1 ? "https://developers.openai.com/mcp" : "",
-    auth: "public",
-    env: "",
+    id,
+    name,
+    initialName: name,
+    preset,
+    type: preset === "git" ? "local" : "remote",
+    program: "uvx",
+    args: "mcp-server-git\n--repository\n.",
+    url,
+    auth: preset === "notion" ? "oauth" : "public",
+    env: name.toUpperCase() + "_TOKEN",
   };
 }
+
+export const needsLogin = (server) =>
+  server.type === "remote" && server.auth === "oauth";
 
 export function endpoint(value) {
   if (!/^https:\/\/[^\s?#\\]+$/.test(value)) return false;
@@ -52,8 +80,11 @@ function specFor(server) {
 
 export function buildConfig(
   servers,
-  { installed, toolsOnly, reserve, executable },
+  { installed = true, toolsOnly, reserve = "", executable, earlier = [] } = {},
 ) {
+  // A single-server preview checks for duplicate names without validating
+  // unrelated drafts. Combined exports check every definition in order.
+  const names = new Set(earlier.map((item) => item.name.toLowerCase()));
   const fields = [];
   const oauth = [];
   for (const [index, server] of servers.entries()) {
@@ -64,14 +95,15 @@ export function buildConfig(
           "Start the name with a letter. Use letters, digits, underscores or hyphens.",
         index,
       };
-    if (fields.some(([key]) => key === name))
+    if (names.has(name.toLowerCase()))
       return { error: "Give each server a unique name.", index };
+    names.add(name.toLowerCase());
     try {
       fields.push([name, specFor(server)]);
     } catch (e) {
       return { error: e.message, index };
     }
-    if (server.type === "remote" && server.auth === "oauth") oauth.push(name);
+    if (needsLogin(server)) oauth.push(name);
   }
   const reserved = reserve.split(/[,\s]+/).filter(Boolean);
   if (reserved.some((name) => !safeName.test(name)))
@@ -95,6 +127,6 @@ export function buildConfig(
   }
   return {
     json: JSON.stringify({ mcpServers: Object.fromEntries(fields) }, null, 2),
-    commands: commands.join("\n"),
+    commands,
   };
 }

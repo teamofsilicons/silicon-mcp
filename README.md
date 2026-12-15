@@ -10,7 +10,7 @@ docs search_openai_docs --query webhooks --limit 1
 
 Change the server and you change the available tools. You can use an existing MCP server or build your own. Silicon MCP handles tool discovery, argument parsing, name conflicts and connections. It builds on [OpenAI MCPFS](https://github.com/openai/mcpfs/tree/48b359f59fb58b7d679594d42dadaa205fd2e62c).
 
-[Download for macOS, Windows or Linux](https://github.com/teamofsilicons/silicon-mcp/releases) · [Configuration guide](#configure-a-session) · [Credentials](#credentials) · [Build from source](#build-from-source)
+[Download for macOS, Windows or Linux](https://github.com/teamofsilicons/silicon-mcp/releases) · [Add an MCP](https://teamofsilicons.github.io/silicon-mcp/#home/notion) · [Configuration guide](#configure-a-session) · [Credentials](#credentials) · [Build from source](#build-from-source)
 
 ## Run your first command
 

@@ -1,0 +1,148 @@
+.instructions {
+  border: 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.instructions summary,
+.add,
+.remove,
+.tabList button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 500;
+}
+.instructions summary {
+  width: fit-content;
+  color: #2857da;
+  list-style: none;
+  min-height: 32px;
+}
+.instructions summary::-webkit-details-marker {
+  display: none;
+}
+.instructions summary:hover,
+.instructions a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.instructions ol {
+  max-width: 780px;
+  margin: 10px 0 0;
+  padding: 0 0 0 22px;
+}
+.instructions li + li {
+  margin-top: 8px;
+}
+.tabs,
+.tabList,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tabs {
+  margin: 24px 0;
+  padding-block: 14px;
+  border-block: 1px solid var(--edge);
+  justify-content: space-between;
+  gap: 12px;
+}
+.tabList {
+  min-width: 0;
+  flex: 1 1 330px;
+  gap: 6px;
+}
+.tabList button,
+.add,
+.remove {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.tabList button {
+  font: 500 14px var(--font-mono);
+  max-width: min(100%, 220px);
+}
+.tabList span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabList button:hover,
+.add:hover {
+  background: var(--paper);
+}
+.tabList button[aria-selected="true"] {
+  color: #234fdf;
+  background: #eaf0ff;
+}
+.add {
+  border: 1px solid #d5dae5;
+  box-shadow: 0 1px 2px #16191f08;
+  color: var(--foreground);
+}
+.remove {
+  min-height: 34px;
+  padding: 0 8px;
+  font-weight: 450;
+}
+.remove:hover {
+  color: #a12d20;
+  background: #fff3ee;
+}
+.row {
+  justify-content: space-between;
+  min-height: 42px;
+  gap: 8px;
+}
+.exportHeading {
+  margin-bottom: 18px;
+}
+.context p {
+  font-size: 15px;
+  margin-top: -3px;
+}
+.jump {
+  display: none;
+}
+@media (max-width: 735px) {
+  .jump {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #2857da;
+    font-size: 15px;
+    font-weight: 500;
+    width: fit-content;
+    min-height: 32px;
+  }
+  .tabs {
+    margin: 18px 0;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .tabList {
+    flex-basis: 300px;
+    gap: 4px;
+  }
+  .tabList button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .add {
+    min-height: 38px;
+  }
+  .row [role="group"] button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .row [role="group"] {
+    width: 100%;
+  }
+}

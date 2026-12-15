@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Plus } from "lucide-react";
+import { Check, Copy, Download, FileJson, Plus } from "lucide-react";
 import s from "./landing.module.css";
 
 export const systems = [
@@ -51,6 +51,27 @@ export function Platform({ os, onChange }) {
   );
 }
 
+export function Archive({ os }) {
+  if (os.startsWith("linux"))
+    return (
+      <>
+        download the Linux build for{" "}
+        <a href={downloadPath("linux")} download>
+          x64
+        </a>{" "}
+        or{" "}
+        <a href={downloadPath("linux-arm64")} download>
+          ARM64
+        </a>
+      </>
+    );
+  return (
+    <a href={downloadPath(os)} download>
+      get the {os === "windows" ? "Windows" : "macOS"} archive
+    </a>
+  );
+}
+
 export function DownloadLink({ os }) {
   const { label, arch } = systems.find((item) => item.id === os);
   return (
@@ -64,7 +85,10 @@ export function DownloadLink({ os }) {
 export function CopyButton({ text, label = "command" }) {
   const [status, setStatus] = useState("");
   const timer = useRef();
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    setStatus("");
+    return () => clearTimeout(timer.current);
+  }, [text]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -86,6 +110,56 @@ export function CopyButton({ text, label = "command" }) {
       {status === "Copied" ? <Check size={16} /> : <Copy size={16} />}
       <span role="status">{status}</span>
     </button>
+  );
+}
+
+export function JsonPreview({
+  json,
+  count = 1,
+  filename = "servers.json",
+  copyLabel = "configuration",
+}) {
+  return (
+    <div className={s.preview}>
+      <div className={s.chrome}>
+        <span>
+          <FileJson size={16} aria-hidden="true" />
+          {filename}
+        </span>
+        <CopyButton label={copyLabel} text={json} />
+      </div>
+      <pre aria-label="Generated configuration">
+        {json.split(/("(?:\\.|[^"\\])*")/g).map((part, i, parts) => (
+          <span
+            key={i}
+            className={
+              i % 2
+                ? parts[i + 1].startsWith(":")
+                  ? s.flag
+                  : s.arg
+                : undefined
+            }
+          >
+            {part}
+          </span>
+        ))}
+      </pre>
+      <a
+        className={s.save}
+        download={filename}
+        aria-label={"Download " + filename}
+        href={
+          "data:application/json;charset=utf-8," +
+          encodeURIComponent(json + "\n")
+        }
+      >
+        <Download size={16} aria-hidden="true" />
+        Download {filename}
+        <span className={s.count}>
+          {count} {count === 1 ? "server" : "servers"}
+        </span>
+      </a>
+    </div>
   );
 }
 

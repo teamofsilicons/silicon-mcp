@@ -2,7 +2,9 @@
 
 [Overview](https://teamofsilicons.github.io/silicon-mcp/) · [Power users](https://teamofsilicons.github.io/silicon-mcp/#power-users)
 
-Both pages are static. The configuration builder creates JSON in the browser. It never needs an API key or a connection to a running MCP server.
+Both pages are static. The [connection guide](https://teamofsilicons.github.io/silicon-mcp/#home/notion) includes Notion OAuth, a public Streamable HTTP endpoint and a local Git server. Each example uses the same configuration generator as the [builder](https://teamofsilicons.github.io/silicon-mcp/#power-users/builder).
+
+The builder creates JSON in the browser. It never needs an API key or a connection to a running MCP server. Server tabs keep separate edits, validation and command settings in memory until reload. The combined export has its own settings and checks every server. Only the CLI connects to a server or opens the OAuth sign-in flow.
 
 ## Development
 

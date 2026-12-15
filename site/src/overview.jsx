@@ -9,6 +9,7 @@ import {
   SquareTerminal,
 } from "lucide-react";
 import { useSetup } from "./setup-state";
+import { ConnectionGuide } from "./connection-guide";
 import { docTools } from "./terminal";
 import {
   CopyButton,
@@ -215,20 +216,40 @@ function Start() {
 
 function Questions() {
   return (
-    <section className={s.section}>
+    <section className={s.section + " " + s.tinted}>
       <div className={s.wrap + " " + s.split}>
         <div className={s.aside}>
           <span className={s.kicker}>Common questions</span>
-          <h2>Bring your own servers.</h2>
+          <h2>Working with your servers.</h2>
           <p>
-            Build one configuration for the local programs and remote services
-            you use.
+            Keep one server available across sessions, add a second, or stop a
+            connection when you’re finished.
           </p>
           <a className={s.link} href="#power-users/builder">
             Build a configuration <ArrowRight size={16} />
           </a>
         </div>
         <div>
+          <Disclosure title="How do I add a second server?">
+            <p>
+              Check <code>silicon-mcp installed --json</code> for names you’ve
+              already used. In the builder, select <strong>Add server</strong>,
+              edit the example and download <strong>This server</strong>. Run
+              its install commands to add it alongside the others. To start
+              fresh with several servers, use <strong>All servers</strong>.
+            </p>
+          </Disclosure>
+          <Disclosure title="How do I look up arguments for a tool?">
+            <p>
+              Start with the command followed by <code>--help</code>. Add a tool
+              name before <code>--help</code> for details about required
+              arguments and optional filters. These commands only show help.
+            </p>
+            <Snippet
+              text={"docs --help\ndocs search_openai_docs --help"}
+              label="tool help"
+            />
+          </Disclosure>
           <Disclosure title="Can I connect my own MCP server?">
             <p>
               Yes. Use a local executable that speaks MCP over standard input
@@ -259,6 +280,16 @@ function Questions() {
               persistent installation and OAuth.
             </p>
           </Disclosure>
+          <Disclosure title="How do I pause or disconnect Notion?">
+            <p>
+              Run <code>silicon-mcp unmount notion</code> to stop the
+              connection. You can bring it back later with{" "}
+              <code>silicon-mcp mount notion</code>. To clear your saved
+              sign-in, run <code>silicon-mcp auth logout notion</code>. To also
+              remove the server definition, run{" "}
+              <code>silicon-mcp uninstall notion</code>.
+            </p>
+          </Disclosure>
           <Disclosure title="What can a connected server access?">
             <p>
               A local server runs code as your user. A remote server receives
@@ -273,11 +304,12 @@ function Questions() {
   );
 }
 
-export function Overview() {
+export function Overview({ section }) {
   return (
     <>
       <HowItWorks />
       <Start />
+      <ConnectionGuide section={section} />
       <Questions />
     </>
   );

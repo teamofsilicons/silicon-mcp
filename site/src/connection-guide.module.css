@@ -1,0 +1,76 @@
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 26px 0 18px;
+}
+.picker a {
+  display: flex;
+  flex: 1 1 0;
+  padding: 13px 9px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  line-height: 1.35;
+  font-size: 15px;
+  font-weight: 530;
+}
+.picker small {
+  display: block;
+  font-size: 12px;
+  font-weight: 430;
+  color: var(--text-muted);
+}
+.picker a:hover {
+  background: var(--paper);
+}
+.picker a[aria-current] {
+  color: #2149c9;
+  border-color: #a1b7fa;
+  background: var(--accent-subtle);
+}
+.picker a[aria-current] small {
+  color: #335abd;
+}
+.file {
+  margin-top: 22px;
+}
+.file pre {
+  min-height: auto;
+  font-size: 14px;
+  padding: 18px 20px;
+}
+.file + a {
+  margin-top: 22px;
+}
+.os {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.os select {
+  background-color: #fff;
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 5px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (min-width: 736px) and (max-width: 1020px), (max-width: 420px) {
+  .picker a {
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 5px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .file pre {
+    font-size: 12px;
+    padding: 16px 13px;
+  }
+}

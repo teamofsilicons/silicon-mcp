@@ -403,15 +403,12 @@
   color: var(--foreground);
 }
 /* Configuration */
-.builderHeading,
-.serverTabs {
+.builderHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-}
-.builderHeading {
-  margin-bottom: 40px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 .builderHeading .choices {
@@ -461,36 +458,6 @@
   outline: none;
   box-shadow: 0 0 0 3px #3460f020;
 }
-.serverList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.serverList button {
-  background: #f6f6f6;
-  color: #444;
-  padding: 5px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.serverList button:hover {
-  background: #eee;
-}
-.serverList button[aria-pressed="true"] {
-  background: var(--accent-subtle);
-  color: #2754d1;
-}
-.serverList button:last-child {
-  margin-left: auto;
-  display: grid;
-  place-items: center;
-  background: none;
-}
-.serverList button:last-child:hover {
-  color: #ae2a1e;
-  background: #fff4ef;
-}
 .options {
   margin-top: 8px;
   padding-top: 25px;
@@ -531,6 +498,17 @@
   font-size: 14px;
   font-weight: 490;
 }
+.count {
+  margin-left: auto;
+  color: #b4bdd0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .count {
+    display: none;
+  }
+}
 .run {
   margin-top: 34px;
 }
@@ -539,6 +517,10 @@
 }
 .run .snippet {
   margin-block: 16px;
+}
+.run h3,
+.error h3 {
+  overflow-wrap: anywhere;
 }
 .error {
   padding: 25px;
@@ -1281,6 +1263,11 @@
     max-width: 50vw;
   }
 }
+@media (min-width: 851px) and (max-width: 1010px) {
+  .mainNav > a:last-child {
+    display: none;
+  }
+}
 @media (max-width: 850px) {
   .mainNav,
   .headerActions .codeLink {
@@ -1435,9 +1422,7 @@
   .builderHeading p {
     max-width: none;
   }
-  .builderHeading {
-    margin-bottom: 24px;
-  }
+
   .builderHeading .choices,
   .aside .choices {
     width: 100%;
