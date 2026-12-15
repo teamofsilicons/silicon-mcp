@@ -33,13 +33,21 @@ async function testPage(width) {
     assert.ok(
       await page.evaluate(async () => {
         await document.fonts.ready;
-        const art = document.querySelector("main picture img");
+        const art = document.querySelector("main section img");
         await art.decode();
         return (
           art.naturalWidth > 300 &&
           document.fonts.check("500 16px Allo") &&
           document.documentElement.scrollWidth <= innerWidth &&
-          art.getBoundingClientRect().right >= innerWidth - 1
+          art.getBoundingClientRect().width >=
+            Math.min(250, innerWidth * 0.7) &&
+          art.getBoundingClientRect().left >= -1 &&
+          art.getBoundingClientRect().right <= innerWidth + 1 &&
+          art.src.endsWith(
+            location.hash.startsWith("#power-users")
+              ? "/panel.webp"
+              : "/terminal.webp",
+          )
         );
       }),
       "Layout or artwork at " + width,
@@ -49,6 +57,14 @@ async function testPage(width) {
     await page.goto(url);
     await checkLayout();
     await byName("heading", "Turn MCP servers into commands.").waitFor();
+    const display = button("Show example output for docs --help");
+    await display.focus();
+    await page.keyboard.press("Enter");
+    const tools = await page.locator("main figure figcaption").textContent();
+    assert.match(tools, /fetch_openai_doc/);
+    assert.match(tools, /search_openai_docs/);
+    await button("Show the docs command").click();
+    await display.waitFor();
     await button("Download").click();
     const downloads = await page
       .locator("#downloads a[download]")
@@ -78,6 +94,21 @@ async function testPage(width) {
       await page.locator("#how pre").textContent(),
       /search_openai_docs/,
     );
+    await button("Git").click();
+    assert.match(
+      await page.locator("#how pre").textContent(),
+      /git_create_branch/,
+    );
+    await page.getByText("14 tools", { exact: true }).waitFor();
+    await page.getByText("On branch main", { exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+    await button("OpenAI Docs").click();
+    await page.getByText("5 tools", { exact: true }).waitFor();
     await link("Get started").click();
     await page.waitForURL(url + "#home/start");
     await button("Windows").click();

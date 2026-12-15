@@ -1,5 +1,15 @@
-import { ArrowRight, ArrowUpRight, CircleCheck } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Bot,
+  Cable,
+  GitBranch,
+  SquareTerminal,
+} from "lucide-react";
 import { useSetup } from "./setup-state";
+import { docTools } from "./terminal";
 import {
   CopyButton,
   Disclosure,
@@ -12,18 +22,27 @@ import {
 import s from "./landing.module.css";
 
 const query = "docs search_openai_docs --query webhooks --limit 1";
-const tools = [
-  "fetch_openai_doc",
-  "get_openapi_spec",
-  "list_api_endpoints",
-  "list_openai_docs",
-  "search_openai_docs",
+const gitTools = [
+  "git_add",
+  "git_branch",
+  "git_checkout",
+  "git_commit",
+  "git_create_branch",
+  "git_diff",
+  "git_diff_staged",
+  "git_diff_unstaged",
+  "git_log",
+  "git_merge",
+  "git_remote",
+  "git_reset",
+  "git_show",
+  "git_status",
 ];
 
-function Point({ title, children }) {
+function Point({ title, icon: Icon, children }) {
   return (
     <li>
-      <CircleCheck size={19} aria-hidden="true" />
+      <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
       <div>
         <h3>{title}</h3>
         <p>{children}</p>
@@ -32,43 +51,63 @@ function Point({ title, children }) {
   );
 }
 
-function Example() {
+function Command({ text, label }) {
   return (
-    <div className={s.stage}>
-      <div className={s.terminal}>
-        <div className={s.window}>
-          <span aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          OpenAI Docs · Terminal
-        </div>
-        <div className={s.transcript}>
-          <div className={s.line}>
-            <code>
-              <b>$</b> docs --help
-            </code>
-            <CopyButton text="docs --help" label="tool list command" />
-          </div>
-          <pre>
-            docs TOOL [--field VALUE ... | JSON]{"\n"}
+    <div className={s.line}>
+      <code>
+        <b>$ </b>
+        {text
+          .split(/(--\w+)/)
+          .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}
+      </code>
+      <CopyButton text={text} label={label} />
+    </div>
+  );
+}
+
+function Example() {
+  const [git, setGit] = useState(false);
+  const tools = git ? gitTools : docTools;
+  const name = git ? "git1" : "docs";
+  return (
+    <div className={s.terminal}>
+      <div className={s.window} role="group" aria-label="Example server">
+        <button type="button" aria-pressed={!git} onClick={() => setGit(false)}>
+          <BookOpen size={16} aria-hidden="true" />
+          OpenAI Docs
+        </button>
+        <button type="button" aria-pressed={git} onClick={() => setGit(true)}>
+          <GitBranch size={16} aria-hidden="true" />
+          Git
+        </button>
+        <span>{tools.length} tools</span>
+      </div>
+      <div className={s.transcript} aria-live="polite">
+        <Command text={name + " --help"} label="tool list command" />
+        <pre>
+          {name} TOOL [--field VALUE ... | JSON]{"\n"}
+          <span className={git ? s.columns : undefined}>
             {tools.join("\n")}
-          </pre>
-          <div className={s.line}>
-            <code>
-              <b>$</b> docs search_openai_docs <em>--query</em> webhooks{" "}
-              <em>--limit</em> 1
-            </code>
-            <CopyButton text={query} label="example search" />
-          </div>
-        </div>
-        <div className={s.searchResult}>
-          First result{" "}
-          <a href="https://developers.openai.com/api/docs/guides/webhooks">
-            Webhooks <ArrowUpRight size={14} />
-          </a>
-        </div>
+          </span>
+        </pre>
+        <Command
+          text={git ? "git1 git_status --repo_path ." : query}
+          label={git ? "Git status" : "example search"}
+        />
+      </div>
+      <div className={s.searchResult}>
+        {git ? (
+          <>
+            Example output <code>On branch main</code>
+          </>
+        ) : (
+          <>
+            First result{" "}
+            <a href="https://developers.openai.com/api/docs/guides/webhooks">
+              Webhooks <ArrowUpRight size={14} />
+            </a>
+          </>
+        )}
       </div>
     </div>
   );
@@ -80,23 +119,23 @@ function HowItWorks() {
       <div className={s.wrap + " " + s.how}>
         <div>
           <span className={s.kicker}>How it works</span>
-          <h2>Which tools can you run?</h2>
+          <h2>Your server defines the tools.</h2>
           <ul className={s.points}>
-            <Point title="Your server supplies the tools">
-              An MCP server makes an app’s tools available to AI agents. A
-              project tracker might let you create issues. A database might let
-              you run queries. Connect a server using its URL or the command
-              that starts it.
+            <Point title="Connect a server" icon={Cable}>
+              An MCP server gives agents access to an app’s tools, from creating
+              issues to querying a database. Give Silicon MCP its URL or the
+              command that starts it.
             </Point>
-            <Point title="Silicon MCP gives them command names">
-              Name the OpenAI Docs server <code>docs</code> and run{" "}
-              <code>docs --help</code> to see its tools. Connect a different
-              server and you’ll get its own commands and options.
+            <Point title="Use its name in your terminal" icon={SquareTerminal}>
+              Name the OpenAI Docs server <code>docs</code>. Run{" "}
+              <code>docs --help</code> to see its tools. If a name like{" "}
+              <code>git</code> is taken, Silicon MCP finds a free one like{" "}
+              <code>git1</code>.
             </Point>
-            <Point title="Your agent can use the same commands">
+            <Point title="Give your agent the same commands" icon={Bot}>
               Start your agent in the same shell. It can run{" "}
-              <code>silicon-mcp list --json</code> to find servers and call
-              their tools from scripts or the terminal.
+              <code>silicon-mcp list --json</code> to find your servers, their
+              assigned names, and every available tool.
             </Point>
           </ul>
         </div>
@@ -179,8 +218,8 @@ function Questions() {
     <section className={s.section}>
       <div className={s.wrap + " " + s.split}>
         <div className={s.aside}>
-          <span className={s.kicker}>Your own setup</span>
-          <h2>Bring your servers.</h2>
+          <span className={s.kicker}>Common questions</span>
+          <h2>Bring your own servers.</h2>
           <p>
             Build one configuration for the local programs and remote services
             you use.

@@ -5,13 +5,19 @@ import {
   ChevronDown,
   Download,
   Menu,
-  Server,
-  Terminal,
-  Wrench,
+  ArrowRight,
+  ArrowDown,
   X,
 } from "lucide-react";
-import { downloadPath, repo, release, systems } from "./landing-shared";
+import {
+  downloadPath,
+  repo,
+  release,
+  systems,
+  version,
+} from "./landing-shared";
 
+import { Hardware } from "./terminal";
 import { Overview } from "./overview";
 import { PowerUsers } from "./power-users";
 import s from "./landing.module.css";
@@ -24,16 +30,7 @@ const routes = [
 function Brand() {
   return (
     <a className={s.brand} href="#home" aria-label="Silicon MCP">
-      <svg
-        viewBox="0 0 24 11"
-        width="23"
-        height="11"
-        aria-hidden="true"
-        fill="currentColor"
-      >
-        <rect width="11" height="11" rx="2" />
-        <circle cx="18.5" cy="5.5" r="5.5" />
-      </svg>
+      <img width="30" height="30" src="./mark.svg" alt="" />
       <strong>Silicon</strong> <span>MCP</span>
     </a>
   );
@@ -102,7 +99,8 @@ function Header({ power }) {
         </nav>
         <div className={s.headerActions}>
           <a className={s.codeLink} href={repo}>
-            GitHub <ArrowUpRight size={14} />
+            <GitHubMark />
+            GitHub
           </a>
           <button
             type="button"
@@ -161,97 +159,6 @@ function Header({ power }) {
   );
 }
 
-function PixelTile({ terminal }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="50"
-      height="50"
-      viewBox="0 0 25 25"
-      shapeRendering="crispEdges"
-    >
-      <rect
-        width="25"
-        height="25"
-        rx="4"
-        fill={terminal ? "#d7d5ff" : "#cce3ff"}
-      />
-      {terminal ? (
-        <>
-          <path fill="#292751" d="M4 5h17v1h1v13h-1v1H4v-1H3V6h1z" />
-          <path fill="#554e8d" d="M4 6h17v3H4z" />
-          <path
-            fill="#f7e9ff"
-            d="M5 7h1v1H5zm2 0h1v1H7zm2 0h1v1H9zM6 11h2v1H6zm2 1h1v1H8zm1 1h1v2H9zm-1 2h1v1H8zm-2 1h2v1H6z"
-          />
-          <path fill="#61e3be" d="M12 16h6v1h-6z" />
-        </>
-      ) : (
-        <>
-          <path fill="#1b3e88" d="M7 3h11v1h2v2h1v15H4V6h1V4h2z" />
-          <path fill="#6394ef" d="M7 4h11v1h1v1H6V5h1z" />
-          {[7, 12, 17].map((y) => (
-            <g key={y} transform={"translate(5 " + y + ")"}>
-              <path fill="#3866ce" d="M0 0h15v3H0z" />
-              <path fill="#9ecaff" d="M0 0h15v1H0z" />
-              <path fill="#e1ecff" d="M1 1h6v1H1z" />
-              <path fill="#74f4c8" d="M11 1h1v1h-1zm2 0h1v1h-1z" />
-            </g>
-          ))}
-        </>
-      )}
-    </svg>
-  );
-}
-
-function CommandCards({ power }) {
-  return (
-    <div
-      className={s.cards}
-      aria-label={
-        power ? "Example of a reserved command" : "Example server and command"
-      }
-    >
-      <div className={s.card}>
-        <div className={s.cardTop}>
-          <Server size={14} />
-          MCP Server <i />
-        </div>
-        <div className={s.identity}>
-          <PixelTile />
-          <div>
-            <strong>{power ? "Git" : "OpenAI Docs"}</strong>
-            <code>{power ? "Local · stdio" : "Remote · HTTPS"}</code>
-          </div>
-        </div>
-        <div className={s.cardBottom}>
-          <Wrench size={14} />
-          <span>{power ? "git_status" : "list_api_endpoints"}</span>
-        </div>
-      </div>
-      <div className={s.card}>
-        <div className={s.cardTop}>
-          <Terminal size={15} />
-          Terminal <i />
-        </div>
-        <div className={s.identity}>
-          <PixelTile terminal />
-          <div>
-            <strong>{power ? "git1" : "docs"}</strong>
-            <code>{power ? "git already in use" : "Added to PATH"}</code>
-          </div>
-        </div>
-        <div className={s.cardBottom}>
-          <span className={s.dollar}>$</span>
-          <span>
-            {power ? "git1 git_status --help" : "docs list_api_endpoints"}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function GitHubMark() {
   return (
     <svg
@@ -266,57 +173,88 @@ function GitHubMark() {
   );
 }
 
+function Platforms() {
+  return (
+    <ul className={s.platforms} aria-label="Supported operating systems">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.8 1.1c.2 1.5-.4 3.1-1.4 4.2-1 1.1-2.4 1.8-3.9 1.7-.1-1.4.5-3 1.4-4A6.1 6.1 0 0 1 16.8 1ZM20.6 8.5c-1.8 1-2.8 2.6-2.8 4.5 0 2.2 1.3 4.1 3.4 5-.5 1.3-1.3 2.8-2.3 4-1 1.1-1.9 1.4-3.1 1-1.5-.6-2.4-1-3.6-1-1.1 0-2 .4-3.3 1-1 .4-2.3.2-3.3-1-3.8-4.3-5.5-11.6-.7-14.4 1.5-.9 3.3-.9 5-.3 1.8.8 2.4.8 4.3 0 2.2-1 4.8-.6 6.4 1.2Z" />
+        </svg>
+        macOS
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1 2h10v9H1zm11.5 0H23v9H12.5zM1 12.5h10V22H1zm11.5 0H23V22H12.5z" />
+        </svg>
+        Windows
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11.8.5c-3.3 0-4.5 2.5-4.5 5.8 0 2-.7 3.5-2.1 5.6-1.5 2.2-2 4.3-2 5.5C2.4 18 2 18 2 18.9c-.3 1.1-1.3 2 .2 2.7l4.8 1.6c1.4.5 2.1-.3 2.7-1l4.7-.1c.4.9 1.4 1.5 2.7 1.1l4.9-2.4c1.6-1.4-.7-2.7-1-3.4-.1-2.3-.4-3.5-2.1-5.6-1.4-2-2.1-3.8-2.1-5.4C16.8 3.2 15.7.5 11.8.5z" />
+          <g fill="var(--paper)">
+            <ellipse cx="10" cy="6.5" rx="1.3" ry="1.9" />
+            <ellipse cx="13.6" cy="6.5" rx="1.5" ry="2" />
+            <path d="M8.8 8.5 11.5 7l3.6 1.4-3.5 2zm.4 1.5 2.5 1.4 3.3-1.8c2.6 4.9 3.1 6.2.8 7.3l-1.4 3.7H9.7l-3.2-4.4C6.9 14.1 8 12.5 9.2 10z" />
+          </g>
+          <ellipse cx="10.5" cy="6.6" rx=".65" ry="1" />
+          <ellipse cx="13.4" cy="6.5" rx=".7" ry="1" />
+        </svg>
+        Linux
+      </li>
+    </ul>
+  );
+}
+
 function Hero({ power }) {
   return (
     <section className={s.hero}>
-      <picture>
-        <source media="(max-width: 640px)" srcSet="./landscape/mobile.png" />
-        <source media="(max-width: 1100px)" srcSet="./landscape/tablet.png" />
-        <img
-          src="./landscape/wide.png"
-          className={s.landscape}
-          fetchPriority="high"
-          alt=""
-        />
-      </picture>
-      <div className={s.heroCopy}>
-        <a href={repo} className={s.badge}>
-          <GitHubMark />
-          Open source on GitHub <ArrowUpRight size={14} />
-        </a>
-        <h1>
-          {power
-            ? "Choose how your servers run."
-            : "Turn MCP servers into commands."}
-        </h1>
-        <p>
-          {power
-            ? "Keep servers on your PATH or run them for one session. Manage credentials and avoid command name conflicts."
-            : "Each server gets a terminal command. Every tool it offers becomes a subcommand you or your AI agent can run."}
-        </p>
-        <div className={s.buttons}>
+      <div className={s.wrap + " " + s.heroInner}>
+        <div className={s.heroCopy}>
           {power ? (
-            <>
-              <a className={s.primary} href="#power-users/builder">
-                Build a configuration
-              </a>
-              <a className={s.secondary} href="#power-users/guide">
-                Read the guide
-              </a>
-            </>
+            <span className={s.kicker}>Power users</span>
           ) : (
-            <>
-              <a className={s.primary} href="#home/start">
-                Get started
-              </a>
-              <a className={s.secondary} href="#home/how">
-                How it works
-              </a>
-            </>
+            <a href={repo + "/releases/tag/" + version} className={s.version}>
+              <span>{version}</span> Open source CLI <ArrowUpRight size={14} />
+            </a>
           )}
+          <h1>
+            {power ? (
+              <>
+                Choose how your
+                <br /> servers <em>run.</em>
+              </>
+            ) : (
+              <>
+                Turn MCP servers
+                <br /> into <em>commands.</em>
+              </>
+            )}
+          </h1>
+          <p>
+            {power
+              ? "Connect local and remote servers, manage credentials, and choose which commands stay on your PATH."
+              : "Each server gets a terminal command. Every tool it offers becomes a subcommand you or your AI agent can run."}
+          </p>
+          <div className={s.buttons}>
+            <a
+              className={s.primary}
+              href={power ? "#power-users/builder" : "#home/start"}
+            >
+              {power ? "Build a configuration" : "Get started"}{" "}
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+            <a
+              className={s.secondary}
+              href={power ? "#power-users/guide" : "#home/how"}
+            >
+              {power ? "Read the guide" : "How it works"}{" "}
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
+          </div>
+          {!power && <Platforms />}
         </div>
+        <Hardware power={power} />
       </div>
-      <CommandCards power={power} />
     </section>
   );
 }

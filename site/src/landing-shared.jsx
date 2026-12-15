@@ -19,7 +19,8 @@ export const defaultOS = /Win/.test(navigator.platform)
 export const executable = (os) =>
   os === "windows" ? ".\\silicon-mcp.exe" : "./silicon-mcp";
 export const repo = "https://github.com/teamofsilicons/silicon-mcp";
-export const release = repo + "/releases/download/v0.1.0/";
+export const version = "v0.1.0";
+export const release = repo + "/releases/download/" + version + "/";
 export const downloadPath = (id) => release + "silicon-mcp-" + id + ".zip";
 
 export function Choices({ label, options, value, onChange }) {

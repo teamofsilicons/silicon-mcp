@@ -5,10 +5,10 @@
   font-display: swap;
 }
 :root {
-  --foreground: #1b1b1b;
-  --text-secondary: #505050;
-  --text-muted: #6b6b6b;
-  --accent: #3460f0;
+  --foreground: #16191f;
+  --text-secondary: #505764;
+  --text-muted: #626b79;
+  --accent: #2e58ec;
   --accent-subtle: #eef2fe;
   --border: #e9e9e9;
   --font-body:

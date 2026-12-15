@@ -6,8 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test.mjs",
-    "artwork": "node scripts/landscape.mjs"
+    "test": "node test.mjs"
   },
   "dependencies": {
     "lucide-react": "1.52.0",
