@@ -165,6 +165,26 @@ async function testPage(width) {
     await button("Remove selected server").click();
     assert.deepEqual(Object.keys((await config()).mcpServers), ["docs"]);
     await link("Read the guide").click();
+    await page
+      .getByText("Use Git and OpenAI Docs in one shell", { exact: true })
+      .click();
+    const example = page.locator("#guide details[open] pre");
+    const serverPair = JSON.parse(await example.first().textContent());
+    assert.deepEqual(serverPair.mcpServers.docs, sample.mcpServers.docs);
+    assert.deepEqual(serverPair.mcpServers.git, {
+      command: "mcp-server-git",
+      args: ["--repository", "."],
+    });
+    assert.match(
+      await example.last().textContent(),
+      /git1 git_status --repo_path \./,
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
     await page.getByText("Sign in with OAuth", { exact: true }).click();
     await page.getByText(/The browser opens for consent/).waitFor();
     await link("Back to top").click();

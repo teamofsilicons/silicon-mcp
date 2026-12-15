@@ -330,15 +330,52 @@ function Guide() {
         <div className={s.aside}>
           <h2>Operator guide</h2>
           <p>
-            These examples use an installed server named <code>work</code>. Use
-            the original server name for management and the assigned command
-            when calling tools.
+            Use the original server name to manage a connection and its assigned
+            command to run tools. The installation and authentication examples
+            use a server named <code>work</code>.
           </p>
           <a href={repo + "#credentials"} className={s.link}>
             Read the CLI documentation <ArrowRight size={16} />
           </a>
         </div>
         <div>
+          <Disclosure title="Use Git and OpenAI Docs in one shell">
+            <p>
+              With <code>silicon-mcp</code>, Git and <code>mcp-server-git</code>{" "}
+              on your PATH, save this file as <code>servers.json</code> in a Git
+              repository you trust. The Git server runs locally in that
+              repository. The Docs server connects over HTTPS.
+            </p>
+            <Snippet
+              label="two-server configuration"
+              text={JSON.stringify(
+                {
+                  mcpServers: {
+                    docs: { url: "https://developers.openai.com/mcp" },
+                    git: {
+                      command: "mcp-server-git",
+                      args: ["--repository", "."],
+                    },
+                  },
+                },
+                null,
+                2,
+              )}
+            />
+            <Snippet text="silicon-mcp mount servers.json --tools-only" />
+            <p>
+              In the new shell, use the names printed at startup. In this
+              example, <code>git</code> already points to Git, so the server
+              gets <code>git1</code>. Each help command lists a different set of
+              tools.
+            </p>
+            <Snippet
+              text={"docs --help\ngit1 --help\ngit1 git_status --repo_path ."}
+            />
+            <p>
+              Type <code>exit</code> to close the session.
+            </p>
+          </Disclosure>
           <Disclosure title="Mount and unmount servers on demand">
             <p>
               Check the saved registry with <code>installed</code>. Use{" "}
