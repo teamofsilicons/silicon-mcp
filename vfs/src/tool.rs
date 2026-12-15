@@ -201,3 +201,77 @@ pub fn input(args: &[OsString]) -> Result<Vec<u8>> {
 
 #[cfg(test)]
 mod tests;
+
+/// Parse structured options for platforms where Bash and the ioctl helper are absent.
+pub fn native_input(
+    schema: &Value,
+    args: &[String],
+    stdin: &[u8],
+) -> Result<(Map<String, Value>, bool)> {
+    let hints = help::option_types(schema, OPTION_LIMIT);
+    let mut pretty = false;
+    let mut local = true;
+    let mut raw = None;
+    let mut object = Map::new();
+    let mut iter = args.iter().peekable();
+    while let Some(arg) = iter.next() {
+        if local && arg == "--" {
+            local = false;
+        } else if local && arg == "--pretty" {
+            pretty = true;
+            if let Some(next) = iter.next_if(|s| matches!(s.as_str(), "true" | "false")) {
+                pretty = next == "true";
+            }
+        } else if local && arg.starts_with("--pretty=") {
+            pretty = arg[9..].parse()?;
+        } else if let Some(field) = arg.strip_prefix("--") {
+            ensure!(
+                raw.is_none(),
+                "expected only named options or one JSON object"
+            );
+            let hints = hints
+                .as_ref()
+                .context("schema too large, pass a JSON object")?;
+            let (name, value) = field
+                .split_once('=')
+                .map_or((field, None), |(n, v)| (n, Some(v)));
+            ensure!(
+                !name.is_empty() && !object.contains_key(name),
+                "empty or duplicate --{name}"
+            );
+            let hint = hints.fields.get(name).unwrap_or(&hints.fallback);
+            ensure!(hint != "json-only", "pass a JSON object for --{name}");
+            let value = if let Some(v) = value {
+                v
+            } else if hint.split('|').any(|h| h == "boolean")
+                && iter.peek().is_none_or(|v| v.starts_with("--"))
+            {
+                "true"
+            } else {
+                iter.next_if(|v| !v.starts_with("--"))
+                    .with_context(|| format!("--{name} needs a value"))?
+            };
+            object.insert(name.into(), option_value(name, hint, value)?);
+        } else {
+            ensure!(
+                raw.is_none() && object.is_empty(),
+                "expected one JSON object"
+            );
+            raw = Some(arg.as_str());
+        }
+    }
+    if object.is_empty() {
+        let bytes = match raw {
+            None if stdin.is_empty() && help::defaults_to_empty_object(schema) => b"{}".as_slice(),
+            None | Some("-") => stdin,
+            Some(data) => data.as_bytes(),
+        };
+        object =
+            serde_json::from_slice(bytes).context("expected named options or a JSON object")?;
+    }
+    ensure!(
+        serde_json::to_vec(&object)?.len() <= MAX_TOOL_INPUT,
+        "tool arguments exceed 8 MiB"
+    );
+    Ok((object, pretty))
+}

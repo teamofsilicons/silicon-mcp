@@ -16,6 +16,7 @@ pub struct Server {
     uri: String,
     resources: Vec<String>,
     token_env: Option<String>,
+    token: Option<String>,
     command: Vec<OsString>,
 }
 
@@ -28,6 +29,7 @@ impl Server {
             uri,
             resources: Vec::new(),
             token_env: None,
+            token: None,
             command: Vec::new(),
         };
         while !options.is_empty() {
@@ -82,7 +84,24 @@ impl Server {
         Ok(server)
     }
 
+    /// Supply an HTTP credential without exporting it to child environments.
+    pub fn set_bearer(&mut self, token: String) -> Result<()> {
+        ensure!(
+            self.uri != "stdio://" && self.token_env.is_none(),
+            "expected HTTP without bearerTokenEnv"
+        );
+        ensure!(
+            !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic()),
+            "invalid bearer credential"
+        );
+        self.token = Some(token);
+        Ok(())
+    }
+
     fn bearer_token(&self) -> Result<Option<String>> {
+        if self.token.is_some() {
+            return Ok(self.token.clone());
+        }
         if let Some(env) = &self.token_env {
             let token =
                 std::env::var(env).with_context(|| format!("reading bearer token from {env}"))?;

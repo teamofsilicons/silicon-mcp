@@ -1,0 +1,28 @@
+[package]
+name = "silicon-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mcpfs-vfs = { path = "../vfs" }
+serde_json.workspace = true
+getrandom = "0.4"
+tempfile.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+serde = { version = "1", features = ["derive"] }
+percent-encoding = "2"
+url.workspace = true
+base64.workspace = true
+sha2.workspace = true
+aes-gcm = "0.10"
+same-file = "1"
+reqwest = { version = "0.13.2", default-features = false, features = ["json", "form", "native-tls", "blocking"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native"] }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true

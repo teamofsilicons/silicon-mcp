@@ -1,0 +1,55 @@
+name: Native builds
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**', '.github/workflows/site.yml']
+  pull_request:
+    paths-ignore: ['site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, package: linux }
+          - { os: ubuntu-24.04-arm, package: linux-arm64 }
+          - { os: macos-latest, package: macos }
+          - { os: windows-latest, package: windows }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup update stable
+      - run: cargo build --locked -p silicon-mcp --release
+      - run: cargo test --release --locked -p silicon-mcp
+      # Upstream script tests invoke /bin/bash.
+      - if: runner.os != 'Windows'
+        run: cargo test --release --locked -p mcpfs-vfs
+      - run: python tests/test_path.py -v
+      - run: python tests/test_installed.py -v
+      - if: runner.os == 'macOS'
+        name: Combine Apple silicon and Intel builds
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          for arch in x86_64 aarch64; do
+            cargo build --locked --release -p silicon-mcp --target "$arch-apple-darwin"
+          done
+          lipo -create target/{aarch64,x86_64}-apple-darwin/release/silicon-mcp -output target/release/silicon-mcp
+          codesign --force --sign - target/release/silicon-mcp
+          target/release/silicon-mcp --help
+      - run: python scripts/bundle.py ${{ matrix.package }} target/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: silicon-mcp-${{ matrix.package }}
+          path: target/bundles/*.zip
+          if-no-files-found: error

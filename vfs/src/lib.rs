@@ -505,6 +505,16 @@ impl Vfs {
     }
 }
 
+// Silicon MCP uses the same component encoding and schema hints as the Bash driver.
+pub use tool::native_input;
+pub fn server_directory(name: &str) -> String {
+    if matches!(name, "tools" | "resources" | "skills" | "search") {
+        format!("~server-{name}")
+    } else {
+        tree::component(name)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::time::{Instant, UNIX_EPOCH};

@@ -298,6 +298,7 @@ pub(crate) async fn connect(
         // A sibling's startup failure can drop the handshake future.
         cmd.args(args)
             .env_remove("MCPFS_BEARER_TOKEN")
+            .env_remove("SILICON_MCP_VAULT_KEY")
             .kill_on_drop(true);
         for name in token_envs {
             cmd.env_remove(name);
