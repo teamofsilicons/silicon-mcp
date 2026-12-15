@@ -125,6 +125,37 @@ fn stop(dir: &Path) -> Result<()> {
     fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+#[cfg(windows)]
+fn isolate_worker_pipes() -> Result<()> {
+    use std::io::{self, stderr, stdin, stdout};
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::{
+        Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation},
+        Storage::FileSystem::{FILE_TYPE_PIPE, GetFileType},
+    };
+
+    // CreateProcess can inherit the manager's redirected handles in addition
+    // to the worker's explicit stdio. An extra writer keeps a caller reading
+    // captured output blocked until the long-lived worker exits.
+    for handle in [
+        stdin().as_raw_handle(),
+        stdout().as_raw_handle(),
+        stderr().as_raw_handle(),
+    ] {
+        // SAFETY: these are borrowed standard handles. Only change the inherit
+        // bit on pipes in this process. The worker gets a separate input pipe.
+        unsafe {
+            if GetFileType(handle) == FILE_TYPE_PIPE
+                && SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) == 0
+            {
+                return Err(io::Error::last_os_error()).context("isolating worker pipes");
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Registry {
     fn open() -> Result<Self> {
         let (home, bin) = location()?;
@@ -274,6 +305,7 @@ impl Registry {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
+            isolate_worker_pipes()?;
             cmd.creation_flags(0x08000200);
         }
         let mut child = cmd.spawn().context("starting installed worker")?;

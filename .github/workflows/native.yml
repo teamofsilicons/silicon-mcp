@@ -16,17 +16,17 @@ jobs:
         include:
           - { os: ubuntu-24.04, package: linux }
           - { os: ubuntu-24.04-arm, package: linux-arm64 }
-          - { os: macos-latest, package: macos }
+          - { os: macos-15, package: macos }
           - { os: windows-latest, package: windows }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: rustup update stable
@@ -37,6 +37,7 @@ jobs:
         run: cargo test --release --locked -p mcpfs-vfs
       - run: python tests/test_path.py -v
       - run: python tests/test_installed.py -v
+        timeout-minutes: 3
       - if: runner.os == 'macOS'
         name: Combine Apple silicon and Intel builds
         run: |
@@ -48,7 +49,7 @@ jobs:
           codesign --force --sign - target/release/silicon-mcp
           target/release/silicon-mcp --help
       - run: python scripts/bundle.py ${{ matrix.package }} target/release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: silicon-mcp-${{ matrix.package }}
           path: target/bundles/*.zip

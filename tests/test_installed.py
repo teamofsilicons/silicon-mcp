@@ -183,6 +183,23 @@ class Installed(unittest.TestCase):
     def alias(self, name):
         return self.bin / (name + EXT)
 
+    @unittest.skipUnless(os.name == "nt", "Windows pipe inheritance")
+    def test_background_worker_releases_parent_pipes(self):
+        self.install({"pipeprobe": FIXTURE}, "--no-mount")
+        with subprocess.Popen(
+            [CLI, "mount", "pipeprobe"],
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as child:
+            # The worker should still be running when both readers reach EOF.
+            try:
+                out, err = child.communicate(timeout=20)
+            finally:
+                self.run_cli("unmount", "pipeprobe")
+            self.assertEqual(child.returncode, 0, err)
+            self.assertIn(b"pipeprobe", out)
+
     def test_hot_mount_and_skills(self):
         self.install(
             {"Gmail": FIXTURE, "notes-mcp": FIXTURE},

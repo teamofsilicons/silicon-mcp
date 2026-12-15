@@ -26,3 +26,6 @@ keyring = { version = "3.6.3", features = ["apple-native", "windows-native"] }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
