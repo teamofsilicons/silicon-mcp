@@ -30,7 +30,9 @@ jobs:
           cd "$RUNNER_TEMP/release"
           grep '  silicon-mcp-macos\.zip$' SHA256SUMS | shasum -a 256 --check
           unzip -q silicon-mcp-macos.zip silicon-mcp
-          lipo -verify_arch arm64 x86_64 silicon-mcp
+          archs="$(lipo -archs silicon-mcp)"
+          grep -qw arm64 <<< "$archs"
+          grep -qw x86_64 <<< "$archs"
           codesign --verify --all-architectures silicon-mcp
       - name: Check Silicon Apps discovery on Intel hardware
         env:

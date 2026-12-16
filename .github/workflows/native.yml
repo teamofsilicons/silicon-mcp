@@ -47,7 +47,9 @@ jobs:
           done
           lipo -create target/{aarch64,x86_64}-apple-darwin/release/silicon-mcp -output target/release/silicon-mcp
           codesign --force --sign - target/release/silicon-mcp
-          lipo -verify_arch arm64 x86_64 target/release/silicon-mcp
+          archs="$(lipo -archs target/release/silicon-mcp)"
+          grep -qw arm64 <<< "$archs"
+          grep -qw x86_64 <<< "$archs"
       - name: Verify Silicon Apps commands on the distribution binary
         run: python tests/test_apps.py -v
       - if: runner.os == 'macOS'
