@@ -66,6 +66,19 @@ async function testPage(width) {
     await button("Show the docs command").click();
     await display.waitFor();
     await button("Download").click();
+    assert.equal(
+      await link("Install with Silicon Apps").getAttribute("href"),
+      "https://apps.teamofsilicons.com/apps/silicon-mcp",
+    );
+    assert.equal(
+      await page.locator("#downloads code").textContent(),
+      "silicon-apps install silicon-mcp",
+    );
+    await button("Copy Silicon Apps install command").click();
+    await page
+      .locator("#downloads")
+      .getByText("Copied", { exact: true })
+      .waitFor();
     const downloads = await page
       .locator("#downloads a[download]")
       .evaluateAll((links) => links.map((item) => item.href));
@@ -213,7 +226,9 @@ async function testPage(width) {
     assert.deepEqual(await config(), sample);
     await downloadConfig({ docs });
     await button("Copy configuration").click();
-    await page.getByText("Copied", { exact: true }).waitFor();
+    await button("Copy configuration")
+      .getByText("Copied", { exact: true })
+      .waitFor();
     await page.locator("#builder summary").click();
     await page.getByText("Choose what to save.", { exact: true }).waitFor();
     await page.locator("#builder summary").click();

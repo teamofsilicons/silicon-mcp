@@ -142,6 +142,33 @@
   z-index: 3;
   font-size: 14px;
 }
+.popover:has(.storeInstall) {
+  width: min(338px, 100%);
+}
+.storeInstall {
+  margin-bottom: 5px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--edge);
+}
+.popover .storeInstall a {
+  color: #2857da;
+  font-weight: 530;
+}
+.storeInstall > div {
+  margin-inline: 6px;
+  padding: 4px 5px 4px 10px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 9px;
+  color: var(--foreground);
+  background-color: #f3f5f9;
+}
+.storeInstall code {
+  font-size: clamp(11px, 3.4vw, 12px);
+  overflow-wrap: anywhere;
+}
 .popover > :is(strong, small) {
   display: block;
   padding: 10px 12px;

@@ -10,7 +10,9 @@ import {
   X,
 } from "lucide-react";
 import {
+  CopyButton,
   downloadPath,
+  storeURL,
   repo,
   release,
   systems,
@@ -122,6 +124,19 @@ function Header({ power, section }) {
             id="downloads"
             hidden={menu !== "downloads"}
           >
+            <section className={s.storeInstall} aria-label="Silicon Apps">
+              <a href={storeURL}>
+                Install with Silicon Apps{" "}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <div>
+                <code>silicon-apps install silicon-mcp</code>
+                <CopyButton
+                  text="silicon-apps install silicon-mcp"
+                  label="Silicon Apps install command"
+                />
+              </div>
+            </section>
             <strong>Download Silicon MCP</strong>
             {systems.map(({ id, label, arch }) => (
               <a key={id} href={downloadPath(id)} download>
