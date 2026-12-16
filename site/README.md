@@ -1,8 +1,8 @@
 # Silicon MCP website
 
-[Overview](https://teamofsilicons.github.io/silicon-mcp/) · [Power users](https://teamofsilicons.github.io/silicon-mcp/#power-users)
+[Overview](https://mcp.teamofsilicons.com/) · [Power users](https://mcp.teamofsilicons.com/#power-users)
 
-Both pages are static. The [connection guide](https://teamofsilicons.github.io/silicon-mcp/#home/notion) includes Notion OAuth, a public Streamable HTTP endpoint and a local Git server. Each example uses the same configuration generator as the [builder](https://teamofsilicons.github.io/silicon-mcp/#power-users/builder).
+Both pages are static. The [connection guide](https://mcp.teamofsilicons.com/#home/notion) includes Notion OAuth, a public Streamable HTTP endpoint and a local Git server. Each example uses the same configuration generator as the [builder](https://mcp.teamofsilicons.com/#power-users/builder).
 
 The builder creates JSON in the browser. It never needs an API key or a connection to a running MCP server. Server tabs keep separate edits, validation and command settings in memory until reload. The combined export has its own settings and checks every server. Only the CLI connects to a server or opens the OAuth sign-in flow.
 
@@ -26,7 +26,9 @@ Run `npm test` from another terminal in this directory. Set `BASE_URL` to test a
 
 ## Publishing
 
-The Website workflow builds and checks changes to the site on pull requests. On main, it deploys the resulting `dist/` directory to GitHub Pages. Update the download version in `src/landing-shared.jsx` when publishing new CLI releases.
+The Vercel project `silicon-mcp` builds the `site` directory from main for [mcp.teamofsilicons.com](https://mcp.teamofsilicons.com/). Silicon Apps links to the [local interface reference](https://mcp.teamofsilicons.com/interface-api.md) in `public/interface-api.md`.
+
+The Website workflow builds and checks changes to the site on pull requests. On main, it deploys the resulting `dist/` directory to [GitHub Pages](https://teamofsilicons.github.io/silicon-mcp/). Update the download version in `src/landing-shared.jsx` when publishing new CLI releases.
 
 ## Illustration source
 
