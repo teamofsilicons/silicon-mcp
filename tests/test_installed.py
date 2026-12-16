@@ -15,7 +15,6 @@ import urllib.error
 import urllib.parse as url
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import mcp_server
@@ -322,7 +321,7 @@ class Installed(unittest.TestCase):
         self.run_cli("auth", "token", "unsafe", data="secret", check=False)
 
     def provider(self):
-        svc = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
+        svc = mcp_server.LoopbackHTTPServer(("127.0.0.1", 0), Provider)
         self.addCleanup(svc.server_close)
         self.addCleanup(svc.shutdown)
         svc.credential = secrets.token_hex(24)

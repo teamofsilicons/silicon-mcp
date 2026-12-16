@@ -10,9 +10,22 @@ docs search_openai_docs --query webhooks --limit 1
 
 Change the server and you change the available tools. You can use an existing MCP server or build your own. Silicon MCP handles tool discovery, argument parsing, name conflicts and connections. It builds on [OpenAI MCPFS](https://github.com/openai/mcpfs/tree/48b359f59fb58b7d679594d42dadaa205fd2e62c).
 
-[Download for macOS, Windows or Linux](https://github.com/teamofsilicons/silicon-mcp/releases) · [Add an MCP](https://teamofsilicons.github.io/silicon-mcp/#home/notion) · [Configuration guide](#configure-a-session) · [Credentials](#credentials) · [Build from source](#build-from-source)
+[Download for macOS, Windows or Linux](https://github.com/teamofsilicons/silicon-mcp/releases) · [Add an MCP](https://mcp.teamofsilicons.com/#home/notion) · [Configuration guide](#configure-a-session) · [Credentials](#credentials) · [Build from source](#build-from-source)
 
-## Run your first command
+## Install with Silicon Apps
+
+With [Silicon Apps](https://apps.teamofsilicons.com/) on your PATH, run the following commands.
+
+```sh
+silicon-apps install silicon-mcp
+silicon-mcp --help
+```
+
+Download `servers.json` from the [public OpenAI Docs example](https://mcp.teamofsilicons.com/#home/remote). In its folder, run `silicon-mcp mount servers.json --tools-only`. Inside the new shell, run `docs --help` or use the command name printed at startup. Type `exit` when you are done. The temporary mount leaves no commands installed.
+
+The CLI runs without a Silicon Accounts session. `silicon-mcp accounts --json` identifies the application and `silicon-mcp login status --json` reports its signed-out state. For an individual provider, use `silicon-mcp auth status NAME`. See the [local interface reference](https://mcp.teamofsilicons.com/interface-api.md) for use from other applications.
+
+## Run your first command from a release archive
 
 Extract a [release archive](https://github.com/teamofsilicons/silicon-mcp/releases) and open a terminal in its folder. The archive includes `docs.json`, the same configuration as [examples/docs.json](examples/docs.json) in this repository. It connects to the public OpenAI Docs server over HTTPS. You need an internet connection.
 
@@ -117,7 +130,7 @@ Use the executable's actual path. Relative programs and arguments resolve from y
 
 ## Tests
 
-From the project root after building the release binary, run `python3 tests/test_path.py -v` and `python3 tests/test_installed.py -v`. The second suite exercises isolated installations and a local OAuth provider. Set MCPFS_DRIVER on Linux to include the FUSE mount test. Use `cargo test --locked --workspace` on Linux, `cargo test --locked -p silicon-mcp -p mcpfs-vfs` on macOS or `cargo test --locked -p silicon-mcp` on Windows. Some upstream tests execute /bin/bash directly. Native CI jobs for Ubuntu, macOS and Windows are in [.github/workflows/native.yml](.github/workflows/native.yml).
+From the project root after building the release binary, run `python3 tests/test_apps.py -v`, `python3 tests/test_path.py -v` and `python3 tests/test_installed.py -v`. The second suite exercises isolated installations and a local OAuth provider. Set MCPFS_DRIVER on Linux to include the FUSE mount test. Use `cargo test --locked --workspace` on Linux, `cargo test --locked -p silicon-mcp -p mcpfs-vfs` on macOS or `cargo test --locked -p silicon-mcp` on Windows. Some upstream tests execute /bin/bash directly. Native CI jobs for Ubuntu, macOS and Windows are in [.github/workflows/native.yml](.github/workflows/native.yml).
 
 ## License
 

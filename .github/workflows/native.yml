@@ -47,7 +47,17 @@ jobs:
           done
           lipo -create target/{aarch64,x86_64}-apple-darwin/release/silicon-mcp -output target/release/silicon-mcp
           codesign --force --sign - target/release/silicon-mcp
-          target/release/silicon-mcp --help
+          lipo -verify_arch arm64 x86_64 target/release/silicon-mcp
+      - name: Verify Silicon Apps commands on the distribution binary
+        run: python tests/test_apps.py -v
+      - if: runner.os == 'macOS'
+        name: Verify Intel commands when Rosetta is available
+        run: |
+          if arch -x86_64 target/release/silicon-mcp --version; then
+            python tests/test_apps.py --intel -v
+          else
+            echo "::notice::Intel checks need a Mac with Intel execution support"
+          fi
       - run: python scripts/bundle.py ${{ matrix.package }} target/release
       - uses: actions/upload-artifact@v6
         with:

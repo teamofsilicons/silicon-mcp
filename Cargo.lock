@@ -820,7 +820,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "mcpfs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "mcpfs-ioctl",
@@ -829,7 +829,7 @@ dependencies = [
 
 [[package]]
 name = "mcpfs-fusefs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "fuser",
@@ -843,7 +843,7 @@ dependencies = [
 
 [[package]]
 name = "mcpfs-ioctl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "libc",
@@ -855,7 +855,7 @@ dependencies = [
 
 [[package]]
 name = "mcpfs-vfs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -871,7 +871,7 @@ dependencies = [
 
 [[package]]
 name = "mcpfs-virtiofs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "fuse-backend-rs",
@@ -1387,7 +1387,7 @@ dependencies = [
 
 [[package]]
 name = "silicon-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "anyhow",

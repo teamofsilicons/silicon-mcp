@@ -9,6 +9,7 @@ import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from typing import ClassVar
 
 DOC = "---\nname: demo\ndescription: Fixture skill\n---\n# Demo\n"
@@ -264,6 +265,15 @@ def dispatch(method, params):
     raise KeyError(method)
 
 
+class LoopbackHTTPServer(ThreadingHTTPServer):
+    """Start local test providers without waiting on the host's DNS resolver."""
+
+    def server_bind(self):
+        # HTTPServer.server_bind calls getfqdn before it can report the port.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 class Handler(BaseHTTPRequestHandler):
     """Serve stateful Streamable HTTP with JSON and event-stream responses."""
 
@@ -431,7 +441,7 @@ def serve_stdio():
 
 if __name__ == "__main__":
     if "--http" in sys.argv:
-        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        with LoopbackHTTPServer(("127.0.0.1", 0), Handler) as server:
             print(server.server_port, flush=True)
             server.serve_forever()
     else:

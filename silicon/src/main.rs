@@ -28,6 +28,12 @@ silicon-mcp auth status NAME | auth logout NAME | auth revoke NAME
 silicon-mcp mount CONFIG [--tools-only | --fuse] [--reserve NAME]... [-- PROGRAM ARGS...]
 silicon-mcp attach MOUNTPOINT [--name NAME] [--reserve NAME]... [-- PROGRAM ARGS...]
 silicon-mcp list [--json]
+silicon-mcp accounts --json
+silicon-mcp login status --json
+silicon-mcp --version
+
+Silicon MCP runs locally without a Silicon Accounts login.
+Use auth status NAME to check the credentials for an individual server.
 
 Mount starts native MCPFS sessions with local file snapshots. --fuse uses Linux FUSE.
 Attach uses an existing trusted MCPFS directory. Without a program, opens a shell.
@@ -402,6 +408,35 @@ fn run() -> Result<i32> {
     match args.first().map(String::as_str) {
         None | Some("--help" | "-h") => {
             println!("{USAGE}");
+            return Ok(0);
+        }
+        Some("--version" | "-V") => {
+            println!("silicon-mcp {}", env!("CARGO_PKG_VERSION"));
+            return Ok(0);
+        }
+        Some("accounts") if args == ["accounts", "--json"] => {
+            println!(
+                "{}",
+                serde_json::json!({
+                    "app_id": env!("CARGO_PKG_NAME"),
+                    "requires_login": false,
+                    "authentication": "per_server"
+                })
+            );
+            return Ok(0);
+        }
+        Some("login") if args == ["login", "status", "--json"] => {
+            // Server credentials belong to each MCP provider. They never
+            // establish a global Silicon Accounts session for the CLI.
+            println!(
+                "{}",
+                serde_json::json!({
+                    "app_id": env!("CARGO_PKG_NAME"),
+                    "authenticated": false,
+                    "account": null,
+                    "requires_login": false
+                })
+            );
             return Ok(0);
         }
         Some("__worker") => return registry::worker(),
