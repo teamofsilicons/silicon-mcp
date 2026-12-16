@@ -1,0 +1,42 @@
+name: Intel Mac release check
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Public release tag
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch the universal binary and verify the release checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$TAG" --pattern silicon-mcp-macos.zip --pattern SHA256SUMS --dir "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          grep '  silicon-mcp-macos\.zip$' SHA256SUMS | shasum -a 256 --check
+          unzip -q silicon-mcp-macos.zip silicon-mcp
+          lipo -verify_arch arm64 x86_64 silicon-mcp
+          codesign --verify --all-architectures silicon-mcp
+      - name: Check Silicon Apps discovery on Intel hardware
+        env:
+          SILICON_BIN: ${{ runner.temp }}/release/silicon-mcp
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$("$SILICON_BIN" --version)" = "silicon-mcp ${TAG#v}"
+          python3 tests/test_apps.py -v
